@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#17142f"><link rel="icon" href="icon-192.png">
+<title>Angee</title>
+<meta name="claude:search" content="Jogo para duas pessoas no mesmo celular. Tem aventuras cooperativas com pistas secretas e um modo de perguntas sobre o casal, com respostas reveladas juntas.">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#eef0fb;--card:#fff;--ink:#1d1a3d;--a:#c8385a;--b:#08786f;--hi:#ffc83d;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#17142f;--card:#26224a;--ink:#f2f0ff;--a:#ff7a95;--b:#4fd8c8}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#17142f;--card:#26224a;--ink:#f2f0ff;--a:#ff7a95;--b:#4fd8c8}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 'Bricolage Grotesque',system-ui,sans-serif}
+main{max-width:440px;margin:auto;padding:20px 16px}h1{font-size:44px;line-height:1;margin:8px 0}h2{margin:8px 0;line-height:1.15}
+button,input,textarea{font:inherit;color:var(--ink);background:var(--card);border:2px solid var(--ink);border-radius:14px;padding:12px;width:100%;margin:5px 0}
+button{font-weight:800;touch-action:manipulation}button:active{transform:scale(.97)}button:disabled{opacity:.4}
+.go{background:var(--hi);color:#1d1a3d}.A{border-color:var(--a)}.B{border-color:var(--b)}
+.box{background:var(--card);border-radius:20px;padding:16px;margin:10px 0}.big{font-size:32px;text-align:center;letter-spacing:4px}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1;min-width:64px;width:auto}
+</style></head><body><main id="app"></main>
+<script>
+const app=document.getElementById('app');
+const Q0={'Preferências':['Qual comida {n} pediria hoje?','Qual é o filme que {n} reveria sem reclamar?','Que lugar {n} mais quer conhecer?','Qual presente faria {n} muito feliz?','Praia, serra ou sofá: o que {n} escolhe?','Qual cheiro {n} adora?'],
+'Nossa história':['Onde foi o primeiro encontro? (resposta de {n})','Qual foi a primeira coisa que {n} reparou no outro?','Que passeio juntos {n} repetiria?','Qual foi o maior perrengue de vocês, para {n}?','Que música lembra vocês, para {n}?','Qual foi a primeira foto juntos, segundo {n}?'],
+'Manias':['O que {n} faz antes de dormir?','Qual frase {n} mais repete?','O que tira {n} do sério?','Onde {n} sempre esquece as coisas?','Qual desculpa {n} usa quando se atrasa?','O que {n} faz quando está com fome?'],
+'E se...':['{n} ganha na loteria. Qual a primeira compra?','Uma barata voa na sala. O que {n} faz?','{n} fica sem celular por um dia. Como reage?','{n} recebe o pedido errado no restaurante. E aí?','{n} pode sumir por uma semana. Vai para onde?','{n} precisa cantar em público. Qual música?'],
+'Inesperadas':['Que animal {n} seria?','Qual seria o pior emprego para {n}?','Num apocalipse zumbi, qual a função de {n}?','Que talento inútil {n} tem?','Qual título teria a biografia de {n}?','Que superpoder {n} usaria para coisas bobas?']};
+let S={n:['Jogador 1','Jogador 2'],q:Q0,xp:0,cap:1,h:[],som:true},tm;
+try{Object.assign(S,JSON.parse(localStorage.getItem('cumplices'))||{})}catch(e){}
+const save=()=>{try{localStorage.setItem('cumplices',JSON.stringify(S))}catch(e){}};
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){let j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const nm=i=>esc(S.n[i]);
+function fx(ok){navigator.vibrate&&navigator.vibrate(ok?40:[90,50,90]);if(!S.som)return;try{const c=fx.c||(fx.c=new AudioContext),o=c.createOscillator(),g=c.createGain();o.frequency.value=ok?740:160;g.gain.value=.08;o.connect(g);g.connect(c.destination);o.start();o.stop(c.currentTime+.18)}catch(e){}}
+// tela: html + botões [texto, ação, classe]
+function ui(html,bts=[]){app.innerHTML=html;bts.forEach(([t,f,c])=>{const b=document.createElement('button');b.textContent=t;b.className=c||'';b.onclick=f;app.append(b)})}
+const pass=(i,f)=>ui(`<h2>Passe o celular para ${nm(i)}</h2><p>A outra pessoa não pode olhar.</p>`,[['Sou eu, mostrar',f,i?'B':'A']]);
+const log=(t,xp)=>{S.xp+=xp;S.h=[t,...S.h].slice(0,20);save()};
+function home(){clearInterval(tm);ui(`<h1>Angee</h1><p>${nm(0)} e ${nm(1)}, nível ${1+(S.xp/100|0)} (${S.xp} XP)</p>`,[
+['Dupla: aventuras',chapters,'go'],['Entre Nós: o casal',us,'go'],['Nossos nomes',names],['Histórico',()=>ui('<h2>Histórico</h2>'+(S.h.map(x=>`<p>${esc(x)}</p>`).join('')||'<p>Joguem a primeira partida.</p>'),[['Voltar',home]])],
+['Privacidade e termos',legal],[S.som?'Som ligado':'Som desligado',()=>{S.som=!S.som;save();home()}]])}
+function legal(){ui(`<h2>Política de privacidade</h2><div class="box"><p>Atualizada em 26/12/2026.</p><p>O jogo guarda nomes, histórico de partidas (tempos e notas, sem as respostas), perguntas criadas, XP e progresso <b>apenas neste aparelho</b>. Não há conta, anúncios nem compras, e o jogo não envia suas respostas pela internet.</p><p>O site que hospeda o jogo também pode registrar dados técnicos da conexão.</p><p>As letras do texto são baixadas do Google Fonts, que recebe dados técnicos da conexão, como o endereço IP.</p><p>Vocês podem apagar tudo pelo botão abaixo.</p></div><h2>Termos de uso</h2><div class="box"><p>Jogo gratuito, para diversão. Respondam só o que quiserem. Não cadastrem perguntas que exponham ou ofendam alguém. O jogo pode ter falhas, e o progresso se perde se os dados do navegador forem apagados.</p></div>`,[['Apagar meus dados',()=>ui('<h2>Apagar tudo?</h2><p>Nomes, perguntas e progresso serão perdidos.</p>',[['Sim, apagar tudo',()=>{try{localStorage.removeItem('cumplices')}catch(e){}S={n:['Jogador 1','Jogador 2'],q:Q0,xp:0,cap:1,h:[],som:true};home()}],['Cancelar',legal,'go']])],['Voltar',home,'go']])}
+// botão voltar do Android: retorna ao início
+addEventListener('popstate',()=>home());addEventListener('click',()=>{if(!history.state)history.pushState({j:1},'')});
+function names(){ui(`<h2>Nomes</h2><input id="a" class="A" maxlength="16" value="${nm(0)}"><input id="b" class="B" maxlength="16" value="${nm(1)}">`,[['Salvar nomes',()=>{S.n=[a.value.trim()||'Jogador 1',b.value.trim()||'Jogador 2'];save();home()},'go']])}
+// DUPLA
+const caps=['O museu trancado','O laboratório','O farol na tempestade'];
+function chapters(){clearInterval(tm);ui('<h2>Capítulos</h2><p>4 salas cada. Conversem, mas não mostrem as pistas.</p>',[...caps.map((c,i)=>[(i<S.cap?'':'🔒 ')+c,()=>i<S.cap&&run(i,0,Date.now())]),['Voltar',home]])}
+function run(c,f,t0){clearInterval(tm);if(f>3){const s=(Date.now()-t0)/1000|0;S.cap=Math.max(S.cap,Math.min(3,c+2));log(`${caps[c]}: escaparam em ${s}s`,60+20*c);fx(1);return ui(`<h1>Escaparam!</h1><p>${caps[c]} em ${s} segundos.</p>`,[['Voltar aos capítulos',chapters,'go']])}
+const p=[cofre,fios,memoria,ordem][f](c),who=Math.random()*2|0;
+const clue=(i,next)=>pass(i,()=>ui(`<h2>Pista de ${nm(i)}</h2><div class="box">${p.clue[i===who?0:1]}</div>`,[['Decorei, esconder',next,'go']]));
+let left=150-20*c;const solve=()=>{clearInterval(tm);
+ui(`<h2>Sala ${f+1}: ${p.t}</h2><p>Respondam juntos. Tempo: <b id="t">${left}</b>s</p><div id="p"></div>`,[['Rever pistas (o tempo para)',()=>{clearInterval(tm);clue(0,()=>clue(1,solve))}],['Desistir',chapters]]);
+tm=setInterval(()=>{document.getElementById('t').textContent=--left;if(left<=0){clearInterval(tm);fx(0);ui('<h2>O tempo acabou</h2>',[['Tentar esta sala de novo',()=>run(c,f,t0),'go'],['Sair',chapters]])}},1000);
+p.play(document.getElementById('p'),ok=>{fx(ok);if(ok)run(c,f+1,t0);else{left-=15}})};
+ui(`<h2>Sala ${f+1}: ${p.t}</h2><p>${p.d}</p>`,[['Ver pistas',()=>clue(0,()=>clue(1,solve)),'go']])}
+const btn=(el,t,f)=>{const b=document.createElement('button');b.textContent=t;b.onclick=()=>f(b);el.append(b);return b};
+const SY=['★','●','▲','■','♥','☂','♫','☀'];
+function cofre(c){const s=mix(SY).slice(0,4+c),d=mix([0,1,2,3,4,5,6,7,8,9]),code=mix(s);
+return{t:'Cofre',d:'Um tem a tabela, o outro tem os símbolos. Erro custa 15 segundos.',clue:[s.map((x,i)=>`${x} = ${d[i]}`).join('<br>'),`Senha, nesta ordem:<div class="big">${code.join(' ')}</div>`],
+play(el,end){const i=document.createElement('input');i.inputMode='numeric';i.placeholder='Digite os números';el.append(i);btn(el,'Abrir cofre',()=>end(i.value===code.map(x=>d[s.indexOf(x)]).join('')))}}}
+function fios(c){const cor=['vermelho','azul','verde','amarelo','branco','preto'],w=mix(cor).slice(0,4+c),k=Math.random()*w.length|0,j=(k+1)%w.length;
+const rule=k<w.length-1?`Corte o fio que está logo <b>antes</b> do ${w[j]}.`:`Corte o fio que está logo <b>depois</b> do ${w[k-1]}.`;
+return{t:'Alarme',d:'Um vê o painel, o outro lê o manual.',clue:[`Painel, de cima para baixo:<br>${w.join('<br>')}`,`Manual:<br>${rule}`],
+play(el,end){[...w].sort().forEach(x=>btn(el,'Cortar '+x,()=>end(x===w[k])))}}}
+function memoria(c){const it=['chave','mapa','vela','anel','lupa','corda','moeda','pena'],seq=mix(it).slice(0,4+c);
+return{t:'Vitrine',d:'Um decora os objetos, o outro decora a regra.',clue:[`Objetos na vitrine:<br><b>${seq.join(', ')}</b>`,c?'Regra: toquem os objetos <b>do último para o primeiro</b>.':'Regra: toquem os objetos na ordem, <b>pulando o primeiro</b>.'],
+play(el,end){const want=c?[...seq].reverse():seq.slice(1);let got=[];const bs=mix(it).map(x=>btn(el,x,b=>{got.push(x);b.disabled=true;if(x!==want[got.length-1]){got=[];bs.forEach(y=>y.disabled=false);end(false)}else if(got.length===want.length)end(true)}))}}}
+function ordem(c){const o=mix(['Lua','Sol','Rio','Torre','Gato','Barco']).slice(0,4+c),cl=mix(o.slice(1).map((x,i)=>`${o[i]} vem logo antes de ${x}`));
+return{t:'Quadros',d:'Cada um sabe parte da ordem dos quadros.',clue:[0,1].map(h=>cl.filter((_,i)=>i%2===h).join('<br>')),
+play(el,end){let got=[];const bs=mix(o).map(x=>btn(el,x,b=>{got.push(x);b.disabled=true;if(got.length===o.length){const ok=got.join()===o.join();if(!ok){got=[];bs.forEach(y=>y.disabled=false)}end(ok)}}))}}}
+// ENTRE NÓS
+function us(){ui('<h2>Entre Nós</h2><p>Escolham uma categoria.</p>',[['Misturar tudo',()=>round(Object.values(S.q).flat()),'go'],...Object.keys(S.q).map(k=>[`${k} (${S.q[k].length})`,()=>round(S.q[k])]),['Editar perguntas',edit],['Voltar',home]])}
+function round(list){if(!list.length)return edit();const qs=mix(list).slice(0,8);let i=0,pts=0;
+const next=()=>{if(i>=qs.length){const pc=Math.round(pts/qs.length*100);log(`Entre Nós: ${pc}% de sintonia`,Math.round(20+pts*10));return ui(`<h1>${pc}%</h1><p>de sintonia nesta rodada.</p>`,[['Jogar outra',us,'go'],['Início',home]])}
+const who=i%2,q=esc(qs[i]).replaceAll('{n}',nm(who)),ans=[];
+const ask=p=>pass(p,()=>ui(`<p>${i+1} de ${qs.length}</p><h2>${q}</h2><p>${p===who?'Responda a verdade.':'Adivinhe a resposta.'}</p><textarea id="r" rows="3"></textarea>`,[['Guardar resposta',()=>{if(!r.value.trim())return fx(0);ans[p]=esc(r.value);p===who?ask(1-who):reveal()},'go']]));
+const vote=v=>{pts+=v;fx(v);i++;next()};
+const reveal=()=>ui(`<h2>Olhem juntos</h2>`,[['Revelar respostas',()=>{fx(1);ui(`<h2>${q}</h2>${[0,1].map(p=>`<div class="box">${nm(p)}:<br><b>${ans[p]}</b></div>`).join('')}`,[['Acertou',()=>vote(1),'go'],['Quase',()=>vote(.5)],['Errou',()=>vote(0)]])},'go']]);
+ask(who)};next()}
+function edit(){ui('<h2>Categorias</h2><p>Toque para editar. Uma pergunta por linha; {n} vira o nome.</p>',[...Object.keys(S.q).map(k=>[k,()=>form(k)]),['Nova categoria',()=>form('')],['Voltar',us]])}
+function form(k){ui(`<input id="k" placeholder="Nome da categoria" value="${esc(k)}"><textarea id="l" rows="12">${esc((S.q[k]||[]).join('\n'))}</textarea>`,[['Salvar categoria',()=>{const n=document.getElementById('k').value.trim(),v=l.value.split('\n').map(x=>x.trim()).filter(Boolean);if(!n||!v.length||(n!==k&&S.q[n]))return fx(0);const q={...S.q};delete q[k];q[n]=v;S.q=q;save();edit()},'go'],['Apagar categoria',()=>ui('<h2>Apagar mesmo?</h2>',[['Sim, apagar',()=>{const q={...S.q};delete q[k];S.q=q;save();edit()}],['Não',edit,'go']])],['Voltar',edit]])}
+home();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script></body></html>
