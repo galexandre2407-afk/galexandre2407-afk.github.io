@@ -4,7 +4,7 @@
 <link rel="manifest" href="manifest.json"><meta name="theme-color" content="#17142f"><link rel="icon" href="icon-192.png">
 <title>Angee</title>
 <meta name="claude:search" content="Jogo para duas pessoas no mesmo celular. Tem aventuras cooperativas com pistas secretas e um modo de perguntas sobre o casal, com respostas reveladas juntas.">
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,800&family=Baloo+2:wght@800&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light;--bg:#eef0fb;--card:#fff;--ink:#1d1a3d;--a:#c8385a;--b:#08786f;--hi:#ffc83d;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#17142f;--card:#26224a;--ink:#f2f0ff;--a:#ff7a95;--b:#4fd8c8}}
@@ -16,7 +16,20 @@ button{font-weight:800;touch-action:manipulation}button:active{transform:scale(.
 .go{background:var(--hi);color:#1d1a3d}.A{border-color:var(--a)}.B{border-color:var(--b)}
 .box{background:var(--card);border-radius:20px;padding:16px;margin:10px 0}.big{font-size:32px;text-align:center;letter-spacing:4px}
 .row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1;min-width:64px;width:auto}
-</style></head><body><main id="app"></main>
+main>*{animation:sobe .3s ease-out backwards}@keyframes sobe{from{opacity:0;transform:translateY(14px)}}
+.treme{animation:treme .35s}@keyframes treme{25%{transform:translateX(-10px)}75%{transform:translateX(10px)}}
+.mapa{display:flex!important;flex-direction:column;align-items:center}.mapa button{width:88px;border-radius:50%}.mapa button:nth-child(4n+2){translate:80px}.mapa button:nth-child(4n){translate:-80px}
+.mapa .agora{background:var(--hi);color:#1d1a3d;animation:pulsa 1.2s infinite}@keyframes pulsa{50%{scale:1.12}}
+.xp{height:14px;background:var(--card);border-radius:9px;overflow:hidden}.xp i{display:block;height:100%;background:var(--hi);animation:enche .8s}@keyframes enche{from{width:0}}
+.f{position:fixed;pointer-events:none;z-index:9;font-size:24px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+body{min-height:100vh;background-image:radial-gradient(#fff7 2px,transparent 3px),linear-gradient(165deg,#ff5c8a66,#ffc83d66 35%,#3fd6c266 68%,#9b6bff77);background-size:26px 26px,100% 100%;background-attachment:scroll,fixed}
+h1,h2{font-family:'Baloo 2',system-ui,sans-serif}button{box-shadow:0 5px 0 #0005;border-radius:20px}button:active{box-shadow:none;translate:0 5px}
+.menu h1{font-size:64px;text-align:center;margin:0;color:var(--a);text-shadow:0 5px 0 var(--hi)}.menu p{text-align:center;margin:8px 0}
+.menu .cartao{display:flex;align-items:center;gap:14px;text-align:left;padding:14px}.cartao i{font-size:40px;font-style:normal}.cartao small{display:block;font-weight:400}
+.menu .B2{background:var(--a);color:var(--bg)}
+</style></head><body><style>#nav{position:fixed;z-index:10;top:calc(env(safe-area-inset-top,0px) + 8px);left:8px}#nav button{display:block;width:auto;margin:0 0 8px;padding:8px 14px}#ops{display:none}#nav.aberto #ops{display:block}body:has(.menu) #nav{display:none}body:not(:has(.menu)) main{padding-top:68px}</style><div id="nav"><button id="abre" aria-label="Navegação">☰</button><div id="ops"><button id="um">⬅️ Voltar uma tela</button><button id="ini">🏠 Menu inicial</button></div></div><main id="app"></main>
+<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>
 const app=document.getElementById('app');
 const Q0={'Preferências':['Qual comida {n} pediria hoje?','Qual é o filme que {n} reveria sem reclamar?','Que lugar {n} mais quer conhecer?','Qual presente faria {n} muito feliz?','Praia, serra ou sofá: o que {n} escolhe?','Qual cheiro {n} adora?'],
@@ -36,38 +49,41 @@ function ui(html,bts=[]){app.innerHTML=html;bts.forEach(([t,f,c])=>{const b=docu
 const pass=(i,f)=>ui(`<h2>Passe o celular para ${nm(i)}</h2><p>A outra pessoa não pode olhar.</p>`,[['Sou eu, mostrar',f,i?'B':'A']]);
 const log=(t,xp)=>{S.xp+=xp;S.h=[t,...S.h].slice(0,20);save()};
 function home(){clearInterval(tm);ui(`<h1>Angee</h1><p>${nm(0)} e ${nm(1)}, nível ${1+(S.xp/100|0)} (${S.xp} XP)</p>`,[
-['Dupla: aventuras',chapters,'go'],['Entre Nós: o casal',us,'go'],['Nossos nomes',names],['Histórico',()=>ui('<h2>Histórico</h2>'+(S.h.map(x=>`<p>${esc(x)}</p>`).join('')||'<p>Joguem a primeira partida.</p>'),[['Voltar',home]])],
+['Dupla: 15 níveis',chapters,'go'],['Entre Nós: o casal',us,'go'],['Nossos nomes',names],['Histórico',()=>ui('<h2>Histórico</h2>'+(S.h.map(x=>`<p>${esc(x)}</p>`).join('')||'<p>Joguem a primeira partida.</p>'),[['Voltar',home]])],
 ['Privacidade e termos',legal],[S.som?'Som ligado':'Som desligado',()=>{S.som=!S.som;save();home()}]])}
-function legal(){ui(`<h2>Política de privacidade</h2><div class="box"><p>Atualizada em 26/12/2026.</p><p>O jogo guarda nomes, histórico de partidas (tempos e notas, sem as respostas), perguntas criadas, XP e progresso <b>apenas neste aparelho</b>. Não há conta, anúncios nem compras, e o jogo não envia suas respostas pela internet.</p><p>O site que hospeda o jogo também pode registrar dados técnicos da conexão.</p><p>As letras do texto são baixadas do Google Fonts, que recebe dados técnicos da conexão, como o endereço IP.</p><p>Vocês podem apagar tudo pelo botão abaixo.</p></div><h2>Termos de uso</h2><div class="box"><p>Jogo gratuito, para diversão. Respondam só o que quiserem. Não cadastrem perguntas que exponham ou ofendam alguém. O jogo pode ter falhas, e o progresso se perde se os dados do navegador forem apagados.</p></div>`,[['Apagar meus dados',()=>ui('<h2>Apagar tudo?</h2><p>Nomes, perguntas e progresso serão perdidos.</p>',[['Sim, apagar tudo',()=>{try{localStorage.removeItem('cumplices')}catch(e){}S={n:['Jogador 1','Jogador 2'],q:Q0,xp:0,cap:1,h:[],som:true};home()}],['Cancelar',legal,'go']])],['Voltar',home,'go']])}
+function legal(){ui(`<h2>Política de privacidade</h2><div class="box"><p>Atualizada em 26/12/2026.</p><p>O jogo guarda nomes, histórico de partidas (tempos e notas, sem as respostas), perguntas criadas, XP e progresso <b>apenas neste aparelho</b>. Não há conta, anúncios nem compras, e o modo Rivalidade guarda no Supabase seu e-mail, nome, dupla, troféus e moedas. Para apagar esses dados, peça a quem administra o projeto. Fora desse modo, não há servidor do jogo. Na sala online, nomes, jogadas, perguntas e respostas do quiz vão de um celular ao outro; o serviço PeerJS é usado para conectar vocês e recebe o endereço IP.</p><p>O site que hospeda o jogo também pode registrar dados técnicos da conexão.</p><p>As letras do texto são baixadas do Google Fonts, que recebe dados técnicos da conexão, como o endereço IP.</p><p>Vocês podem apagar tudo pelo botão abaixo.</p></div><h2>Termos de uso</h2><div class="box"><p>Jogo gratuito, para diversão. Respondam só o que quiserem. Não cadastrem perguntas que exponham ou ofendam alguém. O jogo pode ter falhas, e o progresso se perde se os dados do navegador forem apagados.</p></div>`,[['Apagar meus dados',()=>ui('<h2>Apagar tudo?</h2><p>Nomes, perguntas e progresso serão perdidos.</p>',[['Sim, apagar tudo',()=>{try{localStorage.removeItem('cumplices')}catch(e){}S={n:['Jogador 1','Jogador 2'],q:Q0,xp:0,cap:1,h:[],som:true};home()}],['Cancelar',legal,'go']])],['Voltar',home,'go']])}
 // botão voltar do Android: retorna ao início
 addEventListener('popstate',()=>home());addEventListener('click',()=>{if(!history.state)history.pushState({j:1},'')});
 function names(){ui(`<h2>Nomes</h2><input id="a" class="A" maxlength="16" value="${nm(0)}"><input id="b" class="B" maxlength="16" value="${nm(1)}">`,[['Salvar nomes',()=>{S.n=[a.value.trim()||'Jogador 1',b.value.trim()||'Jogador 2'];save();home()},'go']])}
-// DUPLA
-const caps=['O museu trancado','O laboratório','O farol na tempestade'];
-function chapters(){clearInterval(tm);ui('<h2>Capítulos</h2><p>4 salas cada. Conversem, mas não mostrem as pistas.</p>',[...caps.map((c,i)=>[(i<S.cap?'':'🔒 ')+c,()=>i<S.cap&&run(i,0,Date.now())]),['Voltar',home]])}
-function run(c,f,t0){clearInterval(tm);if(f>3){const s=(Date.now()-t0)/1000|0;S.cap=Math.max(S.cap,Math.min(3,c+2));log(`${caps[c]}: escaparam em ${s}s`,60+20*c);fx(1);return ui(`<h1>Escaparam!</h1><p>${caps[c]} em ${s} segundos.</p>`,[['Voltar aos capítulos',chapters,'go']])}
-const p=[cofre,fios,memoria,ordem][f](c),who=Math.random()*2|0;
-const clue=(i,next)=>pass(i,()=>ui(`<h2>Pista de ${nm(i)}</h2><div class="box">${p.clue[i===who?0:1]}</div>`,[['Decorei, esconder',next,'go']]));
-let left=150-20*c;const solve=()=>{clearInterval(tm);
-ui(`<h2>Sala ${f+1}: ${p.t}</h2><p>Respondam juntos. Tempo: <b id="t">${left}</b>s</p><div id="p"></div>`,[['Rever pistas (o tempo para)',()=>{clearInterval(tm);clue(0,()=>clue(1,solve))}],['Desistir',chapters]]);
-tm=setInterval(()=>{document.getElementById('t').textContent=--left;if(left<=0){clearInterval(tm);fx(0);ui('<h2>O tempo acabou</h2>',[['Tentar esta sala de novo',()=>run(c,f,t0),'go'],['Sair',chapters]])}},1000);
-p.play(document.getElementById('p'),ok=>{fx(ok);if(ok)run(c,f+1,t0);else{left-=15}})};
-ui(`<h2>Sala ${f+1}: ${p.t}</h2><p>${p.d}</p>`,[['Ver pistas',()=>clue(0,()=>clue(1,solve)),'go']])}
-const btn=(el,t,f)=>{const b=document.createElement('button');b.textContent=t;b.onclick=()=>f(b);el.append(b);return b};
-const SY=['★','●','▲','■','♥','☂','♫','☀'];
-function cofre(c){const s=mix(SY).slice(0,4+c),d=mix([0,1,2,3,4,5,6,7,8,9]),code=mix(s);
-return{t:'Cofre',d:'Um tem a tabela, o outro tem os símbolos. Erro custa 15 segundos.',clue:[s.map((x,i)=>`${x} = ${d[i]}`).join('<br>'),`Senha, nesta ordem:<div class="big">${code.join(' ')}</div>`],
-play(el,end){const i=document.createElement('input');i.inputMode='numeric';i.placeholder='Digite os números';el.append(i);btn(el,'Abrir cofre',()=>end(i.value===code.map(x=>d[s.indexOf(x)]).join('')))}}}
-function fios(c){const cor=['vermelho','azul','verde','amarelo','branco','preto'],w=mix(cor).slice(0,4+c),k=Math.random()*w.length|0,j=(k+1)%w.length;
-const rule=k<w.length-1?`Corte o fio que está logo <b>antes</b> do ${w[j]}.`:`Corte o fio que está logo <b>depois</b> do ${w[k-1]}.`;
-return{t:'Alarme',d:'Um vê o painel, o outro lê o manual.',clue:[`Painel, de cima para baixo:<br>${w.join('<br>')}`,`Manual:<br>${rule}`],
-play(el,end){[...w].sort().forEach(x=>btn(el,'Cortar '+x,()=>end(x===w[k])))}}}
-function memoria(c){const it=['chave','mapa','vela','anel','lupa','corda','moeda','pena'],seq=mix(it).slice(0,4+c);
-return{t:'Vitrine',d:'Um decora os objetos, o outro decora a regra.',clue:[`Objetos na vitrine:<br><b>${seq.join(', ')}</b>`,c?'Regra: toquem os objetos <b>do último para o primeiro</b>.':'Regra: toquem os objetos na ordem, <b>pulando o primeiro</b>.'],
-play(el,end){const want=c?[...seq].reverse():seq.slice(1);let got=[];const bs=mix(it).map(x=>btn(el,x,b=>{got.push(x);b.disabled=true;if(x!==want[got.length-1]){got=[];bs.forEach(y=>y.disabled=false);end(false)}else if(got.length===want.length)end(true)}))}}}
-function ordem(c){const o=mix(['Lua','Sol','Rio','Torre','Gato','Barco']).slice(0,4+c),cl=mix(o.slice(1).map((x,i)=>`${o[i]} vem logo antes de ${x}`));
-return{t:'Quadros',d:'Cada um sabe parte da ordem dos quadros.',clue:[0,1].map(h=>cl.filter((_,i)=>i%2===h).join('<br>')),
-play(el,end){let got=[];const bs=mix(o).map(x=>btn(el,x,b=>{got.push(x);b.disabled=true;if(got.length===o.length){const ok=got.join()===o.join();if(!ok){got=[];bs.forEach(y=>y.disabled=false)}end(ok)}}))}}}
+// DUPLA: cada celular gera o mesmo nível a partir do número da partida
+function rng(a){return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const sh=(a,r)=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=r()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const TIT=['Campo minado','Mosaico','Fila secreta'];
+const el=(h,p)=>{const d=document.createElement('div');d.innerHTML=h;const n=d.firstChild;p.append(n);return n};
+function grade(box,cols,itens,toque){const g=el(`<div style="display:grid;gap:6px;grid-template-columns:repeat(${cols},1fr)"></div>`,box);return itens.map((t,i)=>{const b=el(`<button style="margin:0;padding:0;aspect-ratio:1;min-width:0;font-size:24px">${t}</button>`,g);if(toque)b.onclick=()=>toque(i,b);return b})}
+function chapters(){S.st=S.st||{};let max=1;while(max<15&&S.st[max])max++;
+ui('<h2>Níveis</h2><p>Juntos, cada um no seu celular.</p><div id="g"></div>',[['Voltar',home]]);
+grade(document.getElementById('g'),3,Array.from({length:15},(_,i)=>i<max?`${i+1}<br><small>${'⭐'.repeat(S.st[i+1]||0)||'▶'}</small>`:'🔒'),i=>i<max&&lobby(i+1))}
+function lobby(n){const quem=(n+1)%2;
+ui(`<h2>Nível ${n}: ${TIT[(n-1)%3]}</h2><p>Os dois abrem este nível, digitam o <b>mesmo número</b> e cada um toca no próprio nome. Não mostrem a tela: conversem.</p><input id="num" inputmode="numeric" value="1" aria-label="Número da partida">`,
+[0,1].map(p=>[`Sou ${S.n[p]} (${p===quem?'joga':'guia'})`,()=>play(n,p===quem,+document.getElementById('num').value||1),p?'B':'A']).concat([['Voltar',chapters]]))}
+function play(n,joga,num){const r=rng(n*100003+num),tipo=(n-1)%3,d=(n-1)/3|0;let vidas=3;
+const dica=[['Toque nas casas vizinhas, do 🙂 até a linha de cima. Seu par vê as bombas.','Guie seu par até a linha de cima sem pisar em 💣.'],['Toque nas casas para trocar a cor. Seu par vê o desenho.','Descreva este desenho.'],['Toquem na ordem certa. Cada um tem metade das pistas.','Conte suas pistas. Seu par é quem toca.']][tipo][joga?0:1];
+ui(`<h2>Nível ${n}: ${TIT[tipo]}</h2><p>${dica}</p><p id="m">${joga?'❤️❤️❤️':''}</p><div id="box"></div>`,joga?[['Sair',chapters]]:[['Conseguimos!',()=>ui('<h2>Com quantos ❤️ terminaram?</h2>',[1,2,3].map(v=>['❤️'.repeat(v),()=>fim(n,v),'go']))],['Sair',chapters]]);
+const box=document.getElementById('box'),msg=t=>document.getElementById('m').textContent=t;
+const erro=t=>{fx(0);if(--vidas<1)return ui('<h2>Acabaram os corações</h2><p>Respirem e tentem de novo.</p>',[['Tentar de novo',()=>play(n,joga,num),'go'],['Níveis',chapters]]);msg('❤️'.repeat(vidas)+' '+t)};
+if(tipo===0){const N=4+Math.min(d,3),safe=new Set();let c=r()*N|0;const ini=(N-1)*N+c;
+for(let y=N-1;y>=0;y--){safe.add(y*N+c);const alvo=r()*N|0;while(c!==alvo){c+=alvo>c?1:-1;safe.add(y*N+c)}if(y)safe.add((y-1)*N+c)}
+const bomba=Array.from({length:N*N},(_,i)=>!safe.has(i)&&r()<.55+d*.08);let pos=ini;
+const cs=grade(box,N,bomba.map((b,i)=>i===ini?'🙂':!joga&&b?'💣':''),joga&&(i=>{const dx=Math.abs(i%N-pos%N),dy=Math.abs((i/N|0)-(pos/N|0));if(dx+dy!==1)return;cs[pos].textContent='';if(bomba[i]){cs[pos=ini].textContent='🙂';return erro('Bomba! Voltem ao começo.')}cs[pos=i].textContent='🙂';fx(1);if(i<N)fim(n,vidas)}))}
+else if(tipo===1){const N=d<2?3:4,k=Math.min(4,2+d),cor=['⬜','🟥','🟦','🟨'],alvo=Array.from({length:N*N},()=>r()*k|0),meu=alvo.map(()=>0);
+grade(box,N,(joga?meu:alvo).map(v=>cor[v]),joga&&((i,b)=>{meu[i]=(meu[i]+1)%k;b.textContent=cor[meu[i]]}));
+if(joga)el('<button class="go">Conferir</button>',box).onclick=()=>{const ok=meu.filter((v,i)=>v===alvo[i]).length;ok===N*N?fim(n,vidas):erro(`${ok} de ${N*N} casas certas.`)}}
+else{const q=4+d,o=sh(['🍎','🍌','🍇','🍓','🥝','🍍','🍉','🥥'],r).slice(0,q),pistas=sh(o.slice(1).map((x,i)=>`${o[i]} vem logo antes de ${x}`),r);
+el(`<div class="box">${pistas.filter((_,i)=>i%2===(joga?0:1)).join('<br>')}</div>`,box);
+if(joga){let v=0;const ops=sh(o,r),bs=grade(box,4,ops,(i,b)=>{if(ops[i]!==o[v]){v=0;bs.forEach(x=>x.disabled=false);return erro('Ordem errada, comecem de novo.')}b.disabled=true;fx(1);if(++v===q)fim(n,vidas)})}}}
+function fim(n,v){S.st=S.st||{};S.st[n]=Math.max(S.st[n]||0,v);log(`Nível ${n} vencido com ${v} ❤️`,30+10*v);fx(1);
+ui(`<h1>${'⭐'.repeat(v)}</h1><h2>Nível ${n} vencido!</h2><p>Trabalho de dupla.</p>`,[n<15?['Próximo nível',()=>lobby(n+1),'go']:['Ver níveis',chapters,'go'],['Níveis',chapters],['Início',home]])}
 // ENTRE NÓS
 function us(){ui('<h2>Entre Nós</h2><p>Escolham uma categoria.</p>',[['Misturar tudo',()=>round(Object.values(S.q).flat()),'go'],...Object.keys(S.q).map(k=>[`${k} (${S.q[k].length})`,()=>round(S.q[k])]),['Editar perguntas',edit],['Voltar',home]])}
 function round(list){if(!list.length)return edit();const qs=mix(list).slice(0,8);let i=0,pts=0;
@@ -79,6 +95,103 @@ const reveal=()=>ui(`<h2>Olhem juntos</h2>`,[['Revelar respostas',()=>{fx(1);ui(
 ask(who)};next()}
 function edit(){ui('<h2>Categorias</h2><p>Toque para editar. Uma pergunta por linha; {n} vira o nome.</p>',[...Object.keys(S.q).map(k=>[k,()=>form(k)]),['Nova categoria',()=>form('')],['Voltar',us]])}
 function form(k){ui(`<input id="k" placeholder="Nome da categoria" value="${esc(k)}"><textarea id="l" rows="12">${esc((S.q[k]||[]).join('\n'))}</textarea>`,[['Salvar categoria',()=>{const n=document.getElementById('k').value.trim(),v=l.value.split('\n').map(x=>x.trim()).filter(Boolean);if(!n||!v.length||(n!==k&&S.q[n]))return fx(0);const q={...S.q};delete q[k];q[n]=v;S.q=q;save();edit()},'go'],['Apagar categoria',()=>ui('<h2>Apagar mesmo?</h2>',[['Sim, apagar',()=>{const q={...S.q};delete q[k];S.q=q;save();edit()}],['Não',edit,'go']])],['Voltar',edit]])}
+// interatividade
+function solta(x,y,t,dx,dy,ms){const s=document.createElement('span');s.className='f';s.textContent=t;s.style.left=x+'px';s.style.top=y+'px';document.body.append(s);if(!s.animate)return s.remove();s.animate([{transform:'none',opacity:1},{transform:`translate(${dx}px,${dy}px) rotate(200deg)`,opacity:0}],{duration:ms,easing:'ease-out'}).onfinish=()=>s.remove()}
+const calmo=matchMedia('(prefers-reduced-motion:reduce)').matches;
+addEventListener('pointerdown',e=>{if(!calmo&&e.target.closest('button'))solta(e.clientX-8,e.clientY-16,'✨',0,-40,500)});
+const festa=()=>{if(!calmo)for(let i=0;i<30;i++)solta(innerWidth/2,innerHeight/3,['🎉','💛','⭐','💜'][i%4],(Math.random()-.5)*innerWidth,(Math.random()-.3)*innerHeight,1400)};
+const fx0=fx;fx=ok=>{fx0(ok);if(!ok){app.classList.remove('treme');void app.offsetWidth;app.classList.add('treme')}};
+const fim0=fim;fim=(n,v)=>{fim0(n,v);festa()};
+const home0=home;home=()=>{home0();app.querySelector('p').insertAdjacentHTML('afterend',`<div class="xp"><i style="width:${S.xp%100}%"></i></div>`)};
+const cap0=chapters;chapters=()=>{cap0();const g=document.querySelector('#g>div');g.classList.add('mapa');const a=[...g.children].filter(b=>!b.textContent.includes('🔒')).pop();a.classList.add('agora');a.scrollIntoView({block:'center'})};
+const play0=play;play=(n,joga,num)=>{play0(n,joga,num);if(!joga||(n-1)%3)return;const g=document.querySelector('#box>div');let p;g.style.touchAction='none';
+g.onpointerdown=e=>{p=[e.clientX,e.clientY]};
+g.onpointerup=e=>{if(!p)return;const x=e.clientX-p[0],y=e.clientY-p[1];p=null;if(Math.hypot(x,y)<30)return;const c=[...g.children],N=Math.sqrt(c.length),i=c.findIndex(b=>b.textContent==='🙂'),h=Math.abs(x)>Math.abs(y);if(h&&((x>0&&i%N===N-1)||(x<0&&i%N===0)))return;const b=c[i+(h?(x>0?1:-1):(y>0?N:-N))];if(b)b.click()};
+document.getElementById('m').insertAdjacentHTML('afterend','<p>Toque ou deslize o dedo para andar.</p>')};
+// menu desenhado
+const home1=home;home=()=>{home1();const m=document.createElement('div');m.className='menu';m.append(...app.childNodes);app.append(m);
+m.querySelector('h1').insertAdjacentHTML('afterend',`<svg viewBox="0 0 320 210" width="100%" role="img" aria-label="Bonequinhos de um casal"><ellipse cx="160" cy="180" rx="150" ry="28" fill="#ffc83d" opacity=".35"/><circle cx="82" cy="80" r="32" fill="#1e1720"/><circle cx="150" cy="80" r="32" fill="#1e1720"/><circle cx="74" cy="110" r="24" fill="#1e1720"/><circle cx="158" cy="110" r="22" fill="#1e1720"/><circle cx="70" cy="136" r="20" fill="#1e1720"/><circle cx="84" cy="155" r="18" fill="#1e1720"/><circle cx="152" cy="138" r="18" fill="#1e1720"/><circle cx="100" cy="58" r="26" fill="#1e1720"/><circle cx="130" cy="56" r="26" fill="#1e1720"/><path d="M68 196q4-70 48-70t48 70z" fill="#b8264a"/><circle cx="116" cy="92" r="36" fill="#a9674a"/><circle cx="103" cy="92" r="4" fill="#1e1720"/><circle cx="129" cy="92" r="4" fill="#1e1720"/><path d="M104 105q12 14 24 0z" fill="#fff" stroke="#1e1720" stroke-width="2.5" stroke-linejoin="round"/><circle cx="92" cy="103" r="6" fill="#ff6f7d" opacity=".5"/><circle cx="140" cy="103" r="6" fill="#ff6f7d" opacity=".5"/><circle cx="92" cy="66" r="15" fill="#1e1720"/><circle cx="112" cy="58" r="16" fill="#1e1720"/><circle cx="134" cy="62" r="14" fill="#1e1720"/><circle cx="83" cy="80" r="11" fill="#1e1720"/><path d="M162 196q2-68 46-68t50 68z" fill="#27407a"/><circle cx="208" cy="92" r="36" fill="#d99a70"/><circle cx="195" cy="92" r="4" fill="#1e1720"/><circle cx="221" cy="92" r="4" fill="#1e1720"/><path d="M196 105q12 14 24 0z" fill="#fff" stroke="#1e1720" stroke-width="2.5" stroke-linejoin="round"/><circle cx="184" cy="103" r="6" fill="#ff6f7d" opacity=".5"/><circle cx="232" cy="103" r="6" fill="#ff6f7d" opacity=".5"/><circle cx="178" cy="66" r="17" fill="#1e1720"/><circle cx="196" cy="52" r="19" fill="#1e1720"/><circle cx="218" cy="50" r="19" fill="#1e1720"/><circle cx="238" cy="62" r="17" fill="#1e1720"/><circle cx="248" cy="80" r="11" fill="#1e1720"/><circle cx="170" cy="80" r="11" fill="#1e1720"/><circle cx="207" cy="62" r="15" fill="#1e1720"/><circle cx="228" cy="66" r="13" fill="#1e1720"/><circle cx="188" cy="66" r="12" fill="#1e1720"/><g fill="none" stroke="#1e1720" stroke-width="3"><rect x="183" y="82" width="22" height="20" rx="7"/><rect x="211" y="82" width="22" height="20" rx="7"/><path d="M205 90h6"/></g><path transform="translate(162 14) scale(1.3)" d="M0 6C-9-6-24 6 0 24C24 6 9-6 0 6z" fill="#ff5c7a"/><path transform="translate(36 52) scale(0.8)" d="M0 6C-9-6-24 6 0 24C24 6 9-6 0 6z" fill="#ff5c7a"/><path transform="translate(286 38) scale(0.9)" d="M0 6C-9-6-24 6 0 24C24 6 9-6 0 6z" fill="#ff9db0"/><path d="M280 110l5 12 13 1-10 8 3 13-11-7-11 7 3-13-10-8 13-1zM34 104l4 9 10 1-8 6 3 10-9-5-9 5 3-10-8-6 10-1z" fill="#ffc83d"/></svg>`);
+const arte={'Dupla':['🗺️','Dupla','15 níveis para vencer juntos','go'],'Entre':['💌','Entre Nós','Quanto vocês se conhecem?','B2']};
+m.querySelectorAll('button').forEach(b=>{const a=arte[b.textContent.split(/[ :]/)[0]];if(a){b.className='cartao '+a[3];b.innerHTML=`<i>${a[0]}</i><span>${a[1]}<small>${a[2]}</small></span>`}});
+const r=document.createElement('div');r.className='row';r.append(...[...m.querySelectorAll('button:not(.cartao)')]);m.append(r);
+r.children[0].textContent='✏️ Nomes';r.children[1].textContent='📖 Histórico';r.children[2].textContent='🔒 Termos';r.children[3].textContent=S.som?'🔊 Som':'🔇 Mudo'};
+// quiz A B C D
+const ABCD=`{n} acorda com o dia livre. Primeira coisa?|Voltar a dormir|Pegar o celular|Comer|Inventar um passeio
+Numa briga boba, {n} costuma...|Fazer bico|Argumentar até vencer|Rir no meio|Sumir um tempinho
+{n} ganha R$ 500 agora. O destino é...|Comida|Roupa|Guardar|Presente para o outro
+No rolê, {n} é quem...|Puxa assunto|Tira as fotos|Quer ir embora|Perde alguma coisa
+{n} com fome vira...|Um bicho bravo|Uma pessoa muda|Um drama ambulante|Chef de cozinha
+O filme começou. {n}...|Dorme|Comenta tudo|Pede silêncio|Mexe no celular
+Num apocalipse zumbi, {n}...|Lidera o grupo|Cuida da comida|Grita primeiro|Vira zumbi cedo
+O que ganha o coração de {n}?|Comida surpresa|Mensagem do nada|Abraço demorado|Ajuda sem pedir
+{n} atrasado diz...|Tô chegando|O trânsito...|Me arrumando rapidinho|Que horas era?
+Viagem dos sonhos de {n}?|Praia deserta|Serra com frio|Cidade grande|Outro país
+{n} doente fica...|Manhoso|Fingindo que está bem|Dormindo o dia todo|Pesquisando sintomas
+Superpoder que {n} escolheria?|Teletransporte|Ler mentes|Voar|Parar o tempo
+{n} recebe um elogio e...|Fica sem graça|Agradece e brilha|Desconfia|Devolve outro
+Na cozinha, {n} é...|Chef de verdade|Ajudante|Provador oficial|Perigo de incêndio
+O celular de {n} vive...|Sem bateria|No silencioso|Sem espaço|Com 200 abas
+Se vocês abrissem um negócio, {n}...|Cuidaria do dinheiro|Faria a propaganda|Atenderia o povo|Teria as ideias
+{n} vê um cachorro na rua e...|Para e faz carinho|Fala com voz fina|Quer levar para casa|Só sorri de longe
+Para {n}, um encontro perfeito tem...|Comida boa|Passeio ao ar livre|Sofá e filme|Uma surpresa
+{n} nervoso...|Fala sem parar|Fica calado|Come|Anda de um lado para outro
+Qual música {n} canta errado?|Todas, com confiança|Só o refrão|As em inglês|Nenhuma, canta certo`;
+const lista=()=>(S.abcd||ABCD).split('\n').map(l=>l.split('|').map(x=>x.trim())).filter(a=>a.length===5&&a.every(Boolean));
+function quiz(){const qs=mix(lista()).slice(0,10);if(!qs.length)return quizEdit();let i=0,pts=0;const ac=[0,0];
+const next=()=>{if(i>=qs.length){log(`Quiz ABCD: ${pts} pontos`,20+Math.max(0,pts)*8);festa();return ui(`<h1>${pts} pontos</h1><p>${nm(0)} acertou ${ac[0]} e ${nm(1)} acertou ${ac[1]}.</p><h2>${pts>12?'Vocês se leem pelo olhar.':pts>6?'Estão bem afinados.':'Hora de conversar mais!'}</h2>`,[['Jogar de novo',quiz,'go'],['Início',home]])}
+const who=i%2,gu=1-who,[q,...op]=qs[i],txt=esc(q).replaceAll('{n}',nm(who)),L='ABCD';let real,certo=false;
+const tela=(p,sub,f,extra)=>pass(p,()=>{ui(`<p>${i+1} de 10 · ${pts} pontos</p><h2>${txt}</h2><p>${sub}</p>`,op.map((o,k)=>[`${L[k]}) ${o}`,()=>f(k)]).concat(extra||[]))});
+tela(who,'Responda a verdade, em segredo.',k=>{real=k;tela(gu,'Adivinhe a resposta.',g=>{const ok=g===real,v=ok?(certo?2:1):(certo?-1:0);
+ui(`<h2>Olhem juntos</h2>`,[['Revelar',()=>{fx(ok);if(ok)ac[gu]++;pts+=v;i++;ui(`<h2>${ok?'Acertou!':'Errou!'} (${v>0?'+':''}${v})</h2><p>${txt}</p><div class="box">${nm(who)}: <b>${L[real]}) ${esc(op[real])}</b></div><div class="box">${nm(gu)} chutou: <b>${L[g]}) ${esc(op[g])}</b></div><p>Contem uma história sobre essa resposta.</p>`,[['Próxima',next,'go']])},'go']])},
+[['🔥 Tenho certeza (certo +2, errado -1)',()=>{certo=!certo;fx(1);const b=[...app.querySelectorAll('button')].pop();b.classList.toggle('go',certo)}]])})};next()}
+function quizEdit(){ui(`<h2>Perguntas do quiz</h2><p>Uma por linha: pergunta | A | B | C | D. Use {n} para o nome.</p><textarea id="qz" rows="12">${esc(S.abcd||ABCD)}</textarea>`,[['Salvar',()=>{S.abcd=document.getElementById('qz').value;save();us()},'go'],['Voltar',us]])}
+const us0=us;us=()=>{us0();const ref=app.querySelector('button');[['🎯 Quiz A B C D',quiz,'go'],['✏️ Editar o quiz',quizEdit,'']].forEach(([t,f,c])=>{const b=document.createElement('button');b.textContent=t;b.className=c;b.onclick=f;app.insertBefore(b,ref)})};
+// navegação: cada tela sabe qual é a anterior
+let volta=()=>home();
+const liga=(f,pai)=>(...a)=>{volta=pai(...a);document.getElementById('nav').classList.remove('aberto');f(...a)};
+const emCasa=()=>()=>home(),noDupla=()=>()=>chapters(),noNos=()=>()=>us();
+home=liga(home,emCasa);chapters=liga(chapters,emCasa);lobby=liga(lobby,noDupla);play=liga(play,n=>()=>lobby(n));
+us=liga(us,emCasa);round=liga(round,noNos);quiz=liga(quiz,noNos);quizEdit=liga(quizEdit,noNos);edit=liga(edit,noNos);form=liga(form,()=>()=>edit());
+legal=liga(legal,emCasa);names=liga(names,emCasa);
+document.getElementById('abre').onclick=()=>document.getElementById('nav').classList.toggle('aberto');
+document.getElementById('um').onclick=()=>{document.getElementById('nav').classList.remove('aberto');volta()};
+document.getElementById('ini').onclick=()=>home();
+addEventListener('click',e=>{if(!e.target.closest('#nav'))document.getElementById('nav').classList.remove('aberto')});
+// sala online: um celular liga direto no outro (PeerJS). p=0 criou, p=1 entrou
+let net=null,eu=null,Q=null;
+const manda=m=>net&&net.open&&net.send(m);
+const fecha=()=>{const x=eu;eu=net=null;x&&x.destroy()};
+const aviso=(t,x='')=>ui(`<h2>${t}</h2><p>${x}</p>`,[['Voltar à sala',sala,'go']]);
+function sala(){volta=()=>home();if(net&&net.open)return jogos();fecha();
+ui('<h2>Sala online</h2><p>Um cria a sala e manda o código. O outro digita e entra.</p><input id="cod" maxlength="4" placeholder="Código" autocapitalize="characters">',[['Criar sala',()=>abre(0),'go'],['Entrar na sala',()=>{const c=document.getElementById('cod').value.trim().toUpperCase();c.length===4?abre(1,c):fx(0)}]])}
+function abre(p,cod){if(!window.Peer)return aviso('Sem conexão','Abra com internet e tente de novo.');fecha();
+if(!p)cod=Array.from({length:4},()=>'ABCDEFGHJKLMNPQRSTUVWXYZ'[Math.random()*24|0]).join('');
+aviso('Conectando...');const eu0=eu=p?new Peer():new Peer('angee-jogo-'+cod);
+const liga2=c=>{net=c;c.on('open',()=>{if(eu!==eu0)return;if(!p){manda({t:'oi',n:S.n});jogos()}});c.on('data',m=>recebe(m,p));c.on('close',()=>{if(net===c){net=null;aviso('A conexão caiu','Criem a sala de novo.')}})};
+eu0.on('open',()=>p?liga2(eu0.connect('angee-jogo-'+cod,{reliable:true})):ui(`<h2>Código da sala</h2><div class="box big">${cod}</div><p>Mande para seu par e deixe esta tela aberta.</p>`,[['Cancelar',()=>{fecha();sala()}]]));
+if(!p)eu0.on('connection',c=>net&&net.open?c.close():liga2(c));
+eu0.on('error',e=>{if(eu!==eu0)return;fecha();aviso(e.type==='peer-unavailable'?'Sala não encontrada':'Não conectou',e.type==='peer-unavailable'?'Confira o código. Quem criou precisa estar com o jogo aberto.':'Confira a internet e tente de novo.')})}
+let host=false;
+function jogos(){volta=()=>home();
+if(!host){return ui('<h2>Conectados! 💞</h2><p>Quem criou a sala escolhe o jogo.</p>',[['Sair da sala',()=>{fecha();home()}]])}
+S.st=S.st||{};let max=1;while(max<15&&S.st[max])max++;
+ui('<h2>Conectados! 💞</h2><p>Escolha um nível ou o quiz.</p><div id="g"></div>',[['🎯 Quiz A B C D',()=>{const m={t:'q',qs:mix(lista()).slice(0,10)};manda(m);comeca(m,0)},'go'],['Sair da sala',()=>{fecha();home()}]]);
+grade(document.getElementById('g'),5,Array.from({length:15},(_,i)=>i<max?i+1:'🔒'),i=>{if(i>=max)return;const m={t:'n',n:i+1,num:1+(Math.random()*9999|0)};manda(m);nivel(m,0)})}
+function nivel(m,p){const joga=p===(m.n+1)%2;play(m.n,joga,m.num);volta=sala;if(!joga){const b=[...app.querySelectorAll('button')].find(x=>x.textContent==='Conseguimos!');b&&b.remove()}}
+function comeca(m,p){Q={qs:m.qs,p,a:[],pts:0,i:0};pergunta()}
+function pergunta(){volta=sala;const{qs,i,p}=Q;
+if(i>=qs.length){log(`Quiz online: ${Q.pts} de ${qs.length}`,20+Q.pts*8);festa();return ui(`<h1>${Q.pts} de ${qs.length}</h1><p>acertos da dupla.</p>`,[['Voltar à sala',sala,'go']])}
+const who=i%2,[q,...op]=qs[i],txt=esc(q).replaceAll('{n}',nm(who));
+ui(`<p>${i+1} de ${qs.length}</p><h2>${txt}</h2><p>${p===who?'Responda a verdade.':'Adivinhe a resposta do seu par.'}</p>`,op.map((o,k)=>[`${'ABCD'[k]}) ${o}`,()=>{(Q.a[i]=Q.a[i]||[])[p]=k;manda({t:'a',i,k});mostra()}]))}
+function mostra(){const{i,p,qs}=Q,a=Q.a[i]||[];if(a[p]===undefined)return;
+if(a[1-p]===undefined)return ui('<h2>Resposta guardada</h2><p>Esperando seu par...</p>');
+const who=i%2,[q,...op]=qs[i],ok=a[0]===a[1];if(ok)Q.pts++;Q.i++;fx(ok);
+ui(`<h2>${ok?'Acertou! 🎉':'Errou!'}</h2><p>${esc(q).replaceAll('{n}',nm(who))}</p>${[who,1-who].map(x=>`<div class="box">${nm(x)}: <b>${'ABCD'[a[x]]}) ${esc(op[a[x]])}</b></div>`).join('')}`,[['Próxima',pergunta,'go']])}
+function recebe(m,p){if(m.t==='oi'){S.n=m.n.map(String);jogos()}else if(m.t==='n')nivel(m,p);else if(m.t==='q')comeca(m,p);else if(m.t==='fim')fim(m.n,m.v,true);else if(m.t==='a'&&Q&&[0,1,2,3].includes(m.k)){(Q.a[m.i]=Q.a[m.i]||[])[1-p]=m.k;if(m.i===Q.i)mostra()}}
+const abre0=abre;abre=(p,c)=>{host=!p;abre0(p,c)};
+const fim1=fim;fim=(n,v,veio)=>{fim1(n,v);if(!net)return;if(!veio)manda({t:'fim',n,v});volta=sala;ui(`<h1>${'⭐'.repeat(v)}</h1><h2>Nível ${n} vencido!</h2>`,[['Voltar à sala',sala,'go']])};
+const home2=home;home=()=>{home2();const b=document.createElement('button');b.className='go';b.textContent=net&&net.open?'🔗 Voltar à sala':'🔗 Sala online';b.onclick=sala;const ref=app.querySelector('button');ref.parentNode.insertBefore(b,ref)};
 home();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
-</script></body></html>
+</script><script src="rivalidade.js"></script>
+</body></html>
